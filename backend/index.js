@@ -35,6 +35,8 @@ app.use(cors(corsOptions));
 const PORT = process.env.PORT || 4004; 
 
 
+app.get("/", (req, res) => res.status(200).json({ message: "API is running" }));
+
 app.use("/api/v1/user", userRoute);
 app.use("/api/v1/company", companyRoute);
 app.use("/api/v1/job", jobRoute);
