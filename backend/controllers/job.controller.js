@@ -37,42 +37,80 @@ export const postJob = async (req, res) => {
 }
 
 
-export const getAllJobs = async (req, res) => {
-    try {
-        const keyword = req.query.keyword || "";
+// export const getAllJobs = async (req, res) => {
+//     try {
+//         const keyword = req.query.keyword || "";
         
-        const query = {
-            $or: [
-                { title: { $regex: keyword, $options: "i" } },
-            ]
-        };
+//         const query = {
+//             $or: [
+//                 { title: { $regex: keyword, $options: "i" } },
+//             ]
+//         };
 
-        const jobs = await Job.find(query).populate({
-            path:"company"
-        }).sort({createdAt:-1});
+//         const jobs = await Job.find(query).populate({
+//             path:"company"
+//         }).sort({createdAt:-1});
 
-        if(!jobs){
-            return res.status(404).json({
-                message:"No jobs found",
-                success:false
-            })
+//         if(!jobs){
+//             return res.status(404).json({
+//                 message:"No jobs found",
+//                 success:false
+//             })
+// };
+
+//         return res.status(200).json({
+//             message:"jobs found",
+//             jobs,
+//             success:true
+//         })
+//     }
+//     catch (error) {
+//         console.log(error);
+//     }
+// }
+
+export const getAllJobs = async (req, res) => {
+  try {
+    const keyword = req.query.keyword || "";
+
+    const query = {
+      $or: [
+        { title: { $regex: keyword, $options: "i" } }
+      ]
+    };
+
+    const jobs = await Job.find(query)
+      .populate("company", "name") // 👈 optimized populate
+      .sort({ createdAt: -1 });
+
+    if (jobs.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No jobs found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Jobs found",
+      jobs
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error"
+    });
+  }
 };
-
-        return res.status(200).json({
-            message:"jobs found",
-            jobs,
-            success:true
-        })
-    }
-    catch (error) {
-        console.log(error);
-    }
-}
 
 export const getJobById = async (req, res) => {
     try{
         const jobId = req.params.id;
-        const job = await Job.findById(jobId);
+        const job = await Job.findById(jobId)
+            .populate("company", "name")
+            .populate("applications", "applicant");
 
         if(!job){
             return res.status(404).json({
@@ -82,7 +120,6 @@ export const getJobById = async (req, res) => {
         };
 
         return res.status(200).json({
-            // message:"jobs found",
             job,
             success:true
         })
@@ -95,7 +132,10 @@ export const getJobById = async (req, res) => {
 export const getAdminJobs = async (req, res) => {
     try {
         const adminId = req.id;
-        const jobs = await Job.find({created_by:adminId});
+        const jobs = await Job.find({ created_by: adminId })
+    .populate("company", "name")
+    .sort({ createdAt: -1 });
+
 
         if(!jobs)
         {

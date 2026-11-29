@@ -20,10 +20,10 @@ const Browse = () => {
         <div>
             <Navbar />
             <div className='max-w-7xl mx-auto my-10'>
-                <h1 className='font-bold text-xl my-10'>Search Results ({allJobs.length})</h1>
+                <h1 className='font-bold text-xl my-10'>Search Results ({allJobs?.length || 0})</h1>
                 <div className='grid grid-cols-3 gap-4'>
                     {
-                        allJobs.map((job) => {
+                        allJobs?.map((job) => {
                             return (
                                 <Job key={job._id} job={job}/>
                             )

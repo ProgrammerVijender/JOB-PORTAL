@@ -2,7 +2,7 @@ import { Application } from "../models/application.model.js";
 import { Job } from "../models/job.model.js";
 
 export const applyJob = async(req, res) => {
-    // console.log("work")
+    console.log("work")
     try{
         const userId = req.id;
         const jobId = req.params.id;
@@ -14,16 +14,16 @@ export const applyJob = async(req, res) => {
             });
         }
         // const job = await Job.findById(jobId);
-
+        
         const existingApplication = await Application.findOne({applicant:userId, job:jobId});
-
+        
         if(existingApplication){
             return res.status(400).json({
                 message:"You have already applied for this job",
                 success:false
             });
         }
-
+        
         const job = await Job.findById(jobId);
 
         if(!job){

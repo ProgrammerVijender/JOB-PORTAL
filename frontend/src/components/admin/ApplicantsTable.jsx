@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '../ui/table'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { MoreHorizontal } from 'lucide-react';
@@ -11,18 +11,19 @@ const shortlistingStatus = ["Accepted", "Rejected"];
 
 const ApplicantsTable = () => {
     const { applicants } = useSelector(store => store.application);
+    const [statusMap, setStatusMap] = useState({});
 
     const statusHandler = async (status, id) => {
         console.log('called');
         try {
-            axios.defaults.withCredentials = true;
-            const res = await axios.post(`${APPLICATION_API_END_POINT}/status/${id}/update`, { status });
+            const res = await axios.put(`${APPLICATION_API_END_POINT}/status/${id}/update`, { status }, { withCredentials: true });
             console.log(res);
             if (res.data.success) {
+                setStatusMap(prev => ({ ...prev, [id]: status.toLowerCase() }));
                 toast.success(res.data.message);
             }
         } catch (error) {
-            toast.error(error.response.data.message);
+            toast.error(error.response?.data?.message || "Failed to update status");
         }
     }
 
@@ -42,8 +43,13 @@ const ApplicantsTable = () => {
                 </TableHeader>
                 <TableBody>
                     {
-                        applicants && applicants?.applications?.map((item) => (
-                            <tr key={item._id}>
+                        applicants && applicants?.applications?.map((item) => {
+                            const currentStatus = statusMap[item._id] || item?.status;
+                            return (
+                            <tr key={item._id} className={`transition-all duration-300 ${
+                                currentStatus === 'accepted' ? 'bg-green-50' : 
+                                currentStatus === 'rejected' ? 'bg-red-50' : ''
+                            }`}>
                                 <TableCell>{item?.applicant?.fullname}</TableCell>
                                 <TableCell>{item?.applicant?.email}</TableCell>
                                 <TableCell>{item?.applicant?.phoneNumber}</TableCell>
@@ -62,7 +68,7 @@ const ApplicantsTable = () => {
                                             {
                                                 shortlistingStatus.map((status, index) => {
                                                     return (
-                                                        <div onClick={() => statusHandler(status, item?._id)} key={index} className='flex w-fit items-center my-2 cursor-pointer'>
+                                                        <div onClick={() => statusHandler(status, item?._id)} key={index} className='flex w-fit items-center my-2 cursor-pointer hover:bg-gray-100 p-1 rounded'>
                                                             <span>{status}</span>
                                                         </div>
                                                     )
@@ -74,7 +80,7 @@ const ApplicantsTable = () => {
                                 </TableCell>
 
                             </tr>
-                        ))
+                        )})
                     }
 
                 </TableBody>

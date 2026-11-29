@@ -30,6 +30,7 @@ const Signup = () => {
         setInput({ ...input, [e.target.name]: e.target.value });
     }
     const changeFileHandler = (e) => {
+
         setInput({ ...input, file: e.target.files?.[0] });
     }
     const submitHandler = async (e) => {
@@ -40,11 +41,13 @@ const Signup = () => {
         formData.append("phoneNumber", input.phoneNumber);
         formData.append("password", input.password);
         formData.append("role", input.role);
+
         if (input.file) {
             formData.append("file", input.file);
         }
-
+        
         try {
+            // console.log(formData);
             dispatch(setLoading(true));
             const res = await axios.post(`${USER_API_END_POINT}/register`, formData, {
                 headers: { 'Content-Type': "multipart/form-data" },

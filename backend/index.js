@@ -22,7 +22,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 const corsOptions = {
-  origin: "http://localhost:5173",
+  origin: [
+    "http://localhost:5173",
+    "https://job-portal-self-seven.vercel.app",
+    "https://job-portal-rce9.onrender.com"
+  ],
   credentials: true,
 };
 
