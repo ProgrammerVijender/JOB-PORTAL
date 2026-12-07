@@ -25,7 +25,7 @@ export const register = async (req, res) => {
             success:false
         });
     };
-
+    console.log('testing code')
     const hashedPassword = await bcrypt.hash(password, 10);
 
     await User.create({
@@ -41,7 +41,11 @@ export const register = async (req, res) => {
         success:true
     });
     } catch (error) {
-        console.log(error);
+        console.error("Registration error:", error);
+        return res.status(500).json({
+            message: "Unable to create account. Please try again.",
+            success: false
+        });
     }
 };
 
@@ -103,7 +107,7 @@ export const login = async (req, res) =>{
         };
         
         
-        return res.status(200).cookie("token", token, {maxAge:1*24*60*60*1000, httpOnly:true, secure:true, sameSite:'none'}).json({
+        return res.status(200).cookie("token", token, {maxAge:1*24*60*60*1000, httpsOnly :true, sameSite:'strict'}).json({
             message: `Welcome back ${user.fullname}`,
             user,
             success:true,
@@ -117,7 +121,7 @@ export const login = async (req, res) =>{
 
 export const logout = async (req, res) => {
     try {
-        return res.status(200).cookie("token", "", {maxAge:0, httpOnly:true, secure:true, sameSite:'none'}).json({
+        return res.status(200).cookie("token", "", {maxAge:0}).json({
             message:"user logged out successfully",
             success:true
         })
@@ -189,5 +193,5 @@ export const updateProfile = async (req, res) => {
 }
 
 
-    
+
 

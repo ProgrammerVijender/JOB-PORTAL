@@ -35,7 +35,15 @@ const Signup = () => {
     }
     const submitHandler = async (e) => {
         e.preventDefault();
-        const formData = new FormData();    //formdata object
+
+        if (loading) return;
+
+        if (!input.fullname || !input.email || !input.phoneNumber || !input.password || !input.role) {
+            toast.error("Please fill in all required fields and select a role.");
+            return;
+        }
+
+        const formData = new FormData();
         formData.append("fullname", input.fullname);
         formData.append("email", input.email);
         formData.append("phoneNumber", input.phoneNumber);
@@ -45,22 +53,28 @@ const Signup = () => {
         if (input.file) {
             formData.append("file", input.file);
         }
-        
+
         try {
-            // console.log(formData);
             dispatch(setLoading(true));
+
             const res = await axios.post(`${USER_API_END_POINT}/register`, formData, {
                 headers: { 'Content-Type': "multipart/form-data" },
                 withCredentials: true,
+                timeout: 30000,
             });
+
             if (res.data.success) {
                 navigate("/login");
                 toast.success(res.data.message);
             }
         } catch (error) {
-            console.log(error);
-            toast.error(error.response.data.message);
-        } finally{
+            console.error(error);
+            const message = error.code === 'ECONNABORTED'
+                ? "Signup is taking too long. Please try again."
+                : error.response?.data?.message
+                    || (error.request ? "Cannot reach the server. Please check the backend." : "Signup failed. Please try again.");
+            toast.error(message);
+        } finally {
             dispatch(setLoading(false));
         }
     }
